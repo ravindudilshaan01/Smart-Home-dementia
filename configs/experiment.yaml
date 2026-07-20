@@ -1,0 +1,102 @@
+project:
+  name: digital_guardian
+  random_seed: 42
+
+research:
+  framing: >-
+    Digital Guardian detects personalised behavioural deviations and
+    safety-related patterns associated with dementia care using ambient
+    smart-home sensor data.
+
+data:
+  dataset: casas-smart-home-dataset
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  residents:
+    aruba:
+      file: aruba.csv
+      used_for: Main modelling
+    cairo:
+      file: cairo.csv
+      used_for: External analysis
+    milan:
+      file: milan.csv
+      used_for: External analysis
+
+features:
+  aggregation_window: 1D
+  episode_gap_minutes: 5
+  candidate_episode_gaps_minutes: [2, 5, 10]
+  night_start_hour: 22
+  night_end_hour: 6
+  meal_session:
+    minimum_duration_minutes: 5
+    minimum_event_count: 3
+
+model:
+  anomaly_detector: isolation_forest
+  contamination: 0.05
+  n_estimators: 300
+  baseline_days: 60
+  prospective_start_day: 61
+
+validation:
+  method: expanding_window
+  folds:
+    - {train_end_day: 60, test_start_day: 61, test_end_day: 90}
+    - {train_end_day: 90, test_start_day: 91, test_end_day: 120}
+    - {train_end_day: 120, test_start_day: 121, test_end_day: 150}
+    - {train_end_day: 150, test_start_day: 151, test_end_day: 180}
+    - {train_end_day: 180, test_start_day: 181, test_end_day: 220}
+
+controlled_anomalies:
+  random_seed: 42
+  sources:
+    - real_normal
+    - injected_nocturnal
+    - injected_meal_disruption
+    - injected_reduced_activity
+    - injected_exit_door
+    - hard_negative
+  severities: [mild, moderate, severe]
+  source_day_grouping: group_id
+  cross_resident_baseline_days: 30
+
+classification:
+  targets:
+    - nocturnal_routine_disruption
+    - meal_routine_disruption
+    - sustained_reduced_activity
+    - abnormal_exit_door_activity
+  models:
+    - logistic_regression
+    - random_forest
+    - extra_trees
+
+operational_labels:
+  baseline_days: 60
+  nocturnal:
+    night_active_percentile: 0.95
+    night_transition_percentile: 0.90
+    night_span_percentile: 0.90
+    exclude_short_bedroom_bathroom_bedroom: true
+  reduced_activity:
+    seven_vs_thirty_day_ratio: 0.75
+    inactivity_percentile: 0.90
+    consecutive_days: 3
+  meal_routine:
+    usual_window_baseline_frequency: 0.50
+    kitchen_duration_percentile: 0.25
+    required_days: 2
+    window_days: 3
+  exit_door:
+    baseline_percentile: 0.95
+    extreme_percentile: 0.99
+    required_days: 2
+    window_days: 3
+
+artifacts:
+  models_dir: artifacts/models
+  metrics_dir: artifacts/metrics
+  figures_dir: artifacts/figures

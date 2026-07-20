@@ -1,0 +1,24 @@
+nocturnal:
+  probability_threshold: 0.7
+  window_days: 5
+  emerging_count: 2
+  persistent_count: 3
+  minimum_mean_probability: 0.0
+reduced_activity:
+  probability_threshold: 0.7
+  window_days: 7
+  emerging_count: 3
+  persistent_count: 4
+  minimum_mean_probability: 0.6
+meal:
+  probability_threshold: 0.75
+  window_days: 5
+  emerging_count: 2
+  persistent_count: 3
+  minimum_mean_probability: 0.7
+exit_door:
+  probability_threshold: 0.8
+  window_days: 7
+  emerging_count: 1
+  persistent_count: 2
+  minimum_mean_probability: 0.7
